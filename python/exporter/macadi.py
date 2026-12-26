@@ -47,9 +47,12 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from findmy.reports.anisette import BaseAnisetteProvider, DeviceIdentity
+from findmy.reports.anisette import DeviceIdentity
 from findmy.util.tls import apple_trust_context
 from typing_extensions import override
+
+from exporter.grandslam import AppAnisetteProvider
+from exporter.identity import DEVICE_NAME
 
 logger = logging.getLogger(__name__)
 
@@ -325,8 +328,10 @@ class EmulatedMac:
         return json.loads(_engine("headers", self.state, self.library))
 
 
-class EmulatedMacAnisetteProvider(BaseAnisetteProvider):
+class EmulatedMacAnisetteProvider(AppAnisetteProvider):
     """Anisette from the emulated Mac, asked once per OTP window."""
+
+    app_name = DEVICE_NAME
 
     def __init__(self, mac: EmulatedMac) -> None:
         self._mac = mac

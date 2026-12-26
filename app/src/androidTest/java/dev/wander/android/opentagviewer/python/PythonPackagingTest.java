@@ -153,7 +153,7 @@ public class PythonPackagingTest {
      * The iCloud pipeline imports, which is what lets the app read an account without a zip.
      *
      * <p><b>Packaged and importable are different claims, and only the second one matters.</b>
-     * These four modules are named individually in the Chaquopy {@code include} precisely because
+     * These modules are named individually in the Chaquopy {@code include} precisely because
      * their neighbours cannot be imported here - so the thing worth asserting is that pulling
      * {@code exporter.icloud} in does not transitively reach tkinter, questionary or
      * prompt_toolkit. A build where it did would fail on a phone, at the moment somebody tried
@@ -162,7 +162,7 @@ public class PythonPackagingTest {
     @Test
     public void theicloudPipelineIsPackagedAndImports() {
         for (final String module : new String[]{
-                "exporter", "exporter.icloud", "exporter.device", "exporter.identity"}) {
+                "exporter", "exporter.icloud", "exporter.device", "exporter.grandslam", "exporter.identity"}) {
             assertNotNull(module + " must be importable in the APK",
                     Python.getInstance().getModule(module));
         }

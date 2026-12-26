@@ -498,7 +498,7 @@ chaquopy {
             srcDir("../python")
             // **Named files from `exporter/`, not the package.** That directory also holds the
             // tkinter wizard, the questionary CLI and prompt_toolkit prompts, none of which
-            // exist on Android - importing the package wholesale would drag them in. These four
+            // exist on Android - importing the package wholesale would drag them in. These modules
             // are stdlib plus FindMy.py, and `exporter/__init__.py` is empty, so importing
             // `exporter.icloud` reaches none of the rest.
             //
@@ -510,6 +510,7 @@ chaquopy {
                 "exporter/__init__.py",
                 "exporter/icloud.py",
                 "exporter/device.py",
+                "exporter/grandslam.py",
                 "exporter/identity.py",
                 // Renders Apple's terms of service into readable text. Its only import beyond
                 // the standard library is bs4, which FindMy.py already brings. Shared with the
