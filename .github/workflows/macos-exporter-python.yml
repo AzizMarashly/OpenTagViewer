@@ -406,7 +406,7 @@ jobs:
     # integration" after every binary has been built: the v1.0.5 release published with no
     # assets attached that way. Do not add a stored token here; the grant is enough.
     - name: Upload Release Asset to GitHub Release
-      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
       with:
         files: ${{ env.UPLOAD_PATH }}
         # Explicit because a manual run is not on a tag: github.ref is the branch, and without
