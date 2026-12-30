@@ -56,7 +56,6 @@ from findmy.keychain.recovery import RecoveryError
 from findmy.keychain.session import AsyncKeychainSession
 
 from exporter import device
-from exporter.grandslam import AppAnisetteProvider
 from exporter.identity import DEVICE_NAME, EXPORTER_SERIAL, serial_from
 from opentagviewer_export import AccessoryExport
 from opentagviewer_export.hardware import identify
@@ -311,7 +310,8 @@ def make_account(
 
     if stored is None:
         return AsyncAppleAccount(
-            provider, device_name=identity.device_name, timeout=LOGIN_TIMEOUT_SECONDS)
+            provider, device_name=identity.device_name, app_name=identity.device_name,
+            timeout=LOGIN_TIMEOUT_SECONDS)
 
     # Only the ids are restored. The rest of the shape has to be there because the library reads
     # it, and every field of it is empty on purpose - this is a logged-out account that happens to
@@ -330,6 +330,7 @@ def make_account(
         provider,
         state_info=state,
         device_name=identity.device_name,
+        app_name=identity.device_name,
         timeout=LOGIN_TIMEOUT_SECONDS,
     )
 
@@ -363,7 +364,7 @@ def _emulated_mac_account(
         }
         return AsyncAppleAccount(
             provider, state_info=state, device_name=identity.device_name,
-            timeout=LOGIN_TIMEOUT_SECONDS)
+            app_name=identity.device_name, timeout=LOGIN_TIMEOUT_SECONDS)
 
     if stored is not None:
         # Unavoidable once: the stored ids are the Android ADI machine Apple stopped serving.
@@ -373,15 +374,7 @@ def _emulated_mac_account(
 
     return AsyncAppleAccount(
         provider, uid=provider.uid, devid=provider.devid, device_name=identity.device_name,
-        timeout=LOGIN_TIMEOUT_SECONDS)
-
-
-class _ExporterRemoteAnisette(RemoteAnisetteProvider, AppAnisetteProvider):
-    app_name = DEVICE_NAME
-
-
-class _ExporterLocalAnisette(LocalAnisetteProvider, AppAnisetteProvider):
-    app_name = DEVICE_NAME
+        app_name=identity.device_name, timeout=LOGIN_TIMEOUT_SECONDS)
 
 
 def _make_provider(
@@ -395,7 +388,7 @@ def _make_provider(
         # Its own session, so raising the account's does nothing for this one: the Anisette fetch
         # happens inside the login but from the provider's own client. The local provider below
         # takes no timeout, because there is no HTTP in it to spend one on.
-        return _ExporterRemoteAnisette(
+        return RemoteAnisetteProvider(
             anisette_url, serial=identity.serial, timeout=LOGIN_TIMEOUT_SECONDS)
 
     saved = (stored or {}).get("anisette")
@@ -409,7 +402,7 @@ def _make_provider(
         except (ValueError, TypeError):
             logger.warning("The stored Anisette provisioning could not be read; starting fresh")
 
-    return _ExporterLocalAnisette(
+    return LocalAnisetteProvider(
         libs_path=libs_path, serial=identity.serial, state_blob=state_blob)
 
 

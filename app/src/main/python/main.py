@@ -27,6 +27,7 @@ from findmy.reports import (
 from findmy.reports.anisette import (
     CLIENT_IDENTITY,
     CLIENT_SERIAL,
+    BaseAnisetteProvider,
 )
 from findmy.util import files as util_files
 from findmy.reports.twofactor import (
@@ -35,7 +36,6 @@ from findmy.reports.twofactor import (
 
 import account_loop
 import identity as app_identity
-from exporter.grandslam import AppAnisetteProvider
 
 
 class TwoFactorMethods(Enum):
@@ -180,11 +180,7 @@ happy-eyeballs and arrived as a bare `TimeoutError`. Provisioning survived the i
 """
 
 
-class AppRemoteAnisetteProvider(RemoteAnisetteProvider, AppAnisetteProvider):
-    app_name = app_identity.APP_CLOUDKIT_DEVICE_NAME
-
-
-class LocalAnisetteProvider(AppAnisetteProvider):
+class LocalAnisetteProvider(BaseAnisetteProvider):
     """Anisette produced on this device, rather than by somebody else's server.
 
     Apple's ADI libraries are native Android code, so there is no reason a login has to be
@@ -202,8 +198,6 @@ class LocalAnisetteProvider(AppAnisetteProvider):
     of local Anisette, and by this app when local Anisette is unavailable. Whether Anisette
     came from here or from a server is a transport detail, not part of the account.
     """
-
-    app_name = app_identity.APP_CLOUDKIT_DEVICE_NAME
 
     def __init__(self, bridge: Any, fallbackServerUrl: str, **identityKwargs: Any) -> None:
         # Whatever identity the caller decides - the app's for a new sign-in, and the one the
@@ -316,7 +310,7 @@ def _anisetteProvider(anisetteServerUrl: str, localAnisette: Any = None, **ident
 
     # Passed here rather than through identityKwargs, which also reach LocalAnisetteProvider -
     # BaseAnisetteProvider takes no timeout, and there is no HTTP in the local one to spend it on.
-    return AppRemoteAnisetteProvider(
+    return RemoteAnisetteProvider(
         anisetteServerUrl, timeout=LOGIN_TIMEOUT_SECONDS, **identityKwargs)
 
 
@@ -348,6 +342,7 @@ def loginSync(email: str, password: str, anisetteServerUrl: str,
         # the Anisette fetch happens inside the login but from the provider's own client.
         acc = AppleAccount(
             anisette,
+            app_name=app_identity.APP_CLOUDKIT_DEVICE_NAME,
             timeout=LOGIN_TIMEOUT_SECONDS,
             **app_identity.deviceIdsForNewSession(localAnisette),
         )
@@ -863,7 +858,8 @@ def getAccount(
         anisetteServerUrl: str | None = None,
         localAnisette: Any = None) -> AppleAccount | None:
     """
-    The stored provider carries its own server URL, so `anisetteServerUrl` is unused here.
+    Restore an AppleAccount via FindMy 0.9.x's `from_json`. The anisette provider is rebuilt
+    from the embedded state inside the JSON, so `anisetteServerUrl` is unused here.
 
     If `localAnisette` is supplied and usable, the rebuilt provider is then swapped for one
     backed by this device - see `_preferLocalAnisette`.
@@ -877,8 +873,8 @@ def getAccount(
         data = json.loads(serializedAccountData)
         app_identity.respellRefusedOsName(data)
 
-        provider = AppRemoteAnisetteProvider.from_json(data["anisette"])
-        acc = AppleAccount(provider, state_info=data)
+        # Not stored with the account, so a restore that leaves it out signs in as "FindMy.py".
+        acc = AppleAccount.from_json(data, app_name=app_identity.APP_CLOUDKIT_DEVICE_NAME)
         _preferLocalAnisette(acc, localAnisette)
         account_loop.attach(acc)
 
