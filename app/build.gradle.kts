@@ -462,7 +462,7 @@ chaquopy {
             // wheel for desktop platforms and a pure-Python `py3-none-any` one as well.
             // There is no Android wheel, so pip falls back to the pure-Python build - which
             // is correct but markedly slower. The messages here are small enough not to care.
-            install("git+https://github.com/parawanderer/FindMy.py@37d5ca0b4ab0143e53ca158d61cf6d5e18bd6ba8")
+            install("git+https://github.com/parawanderer/FindMy.py@f7d628bc4dea652ec661faff7576d21ff6dadf81")
 
             install("NSKeyedUnArchiver==1.5")
 
@@ -505,7 +505,7 @@ chaquopy {
             srcDir("../python")
             // **Named files from `exporter/`, not the package.** That directory also holds the
             // tkinter wizard, the questionary CLI and prompt_toolkit prompts, none of which
-            // exist on Android - importing the package wholesale would drag them in. These modules
+            // exist on Android - importing the package wholesale would drag them in. These four
             // are stdlib plus FindMy.py, and `exporter/__init__.py` is empty, so importing
             // `exporter.icloud` reaches none of the rest.
             //
@@ -517,7 +517,6 @@ chaquopy {
                 "exporter/__init__.py",
                 "exporter/icloud.py",
                 "exporter/device.py",
-                "exporter/grandslam.py",
                 "exporter/identity.py",
                 // Renders Apple's terms of service into readable text. Its only import beyond
                 // the standard library is bs4, which FindMy.py already brings. Shared with the

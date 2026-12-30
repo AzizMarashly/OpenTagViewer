@@ -648,8 +648,9 @@ nothing; print what actually goes out, or assert on the source line that compose
 **HTTP 200 can still carry a refusal.** In [#346](https://github.com/wanderdev0/OpenTagViewer/issues/346)
 Grand Slam returned `ec=-20970` at `init`, before the password proof or SMS. Check the calling
 app name in `Request.cpd.capp` on both steps. The edge check sends no sign-in plist, so it
-misses this. FindMy's `AppleAccount.from_json` rebuilds a plain remote provider and drops
-the app name on reauthentication. `TestGrandSlamCaller` checks the serialized requests on
+misses this. The name is FindMy.py's `app_name` argument, which is not stored with the account:
+pass it to `AppleAccount.from_json` too, or a restored session reauthenticates as `FindMy.py`.
+`TestGrandSlamCaller` checks the serialized requests on
 both fresh and restored accounts.
 
 ### 19. The fork has pull requests too, and nobody is looking at them
