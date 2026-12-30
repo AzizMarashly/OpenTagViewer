@@ -56,6 +56,7 @@ from findmy.keychain.recovery import RecoveryError
 from findmy.keychain.session import AsyncKeychainSession
 
 from exporter import device
+from exporter.grandslam import AppAnisetteProvider
 from exporter.identity import DEVICE_NAME, EXPORTER_SERIAL, serial_from
 from opentagviewer_export import AccessoryExport
 from opentagviewer_export.hardware import identify
@@ -375,6 +376,14 @@ def _emulated_mac_account(
         timeout=LOGIN_TIMEOUT_SECONDS)
 
 
+class _ExporterRemoteAnisette(RemoteAnisetteProvider, AppAnisetteProvider):
+    app_name = DEVICE_NAME
+
+
+class _ExporterLocalAnisette(LocalAnisetteProvider, AppAnisetteProvider):
+    app_name = DEVICE_NAME
+
+
 def _make_provider(
     anisette_url: str | None,
     libs_path: str | None,
@@ -386,7 +395,7 @@ def _make_provider(
         # Its own session, so raising the account's does nothing for this one: the Anisette fetch
         # happens inside the login but from the provider's own client. The local provider below
         # takes no timeout, because there is no HTTP in it to spend one on.
-        return RemoteAnisetteProvider(
+        return _ExporterRemoteAnisette(
             anisette_url, serial=identity.serial, timeout=LOGIN_TIMEOUT_SECONDS)
 
     saved = (stored or {}).get("anisette")
@@ -400,7 +409,7 @@ def _make_provider(
         except (ValueError, TypeError):
             logger.warning("The stored Anisette provisioning could not be read; starting fresh")
 
-    return LocalAnisetteProvider(
+    return _ExporterLocalAnisette(
         libs_path=libs_path, serial=identity.serial, state_blob=state_blob)
 
 
