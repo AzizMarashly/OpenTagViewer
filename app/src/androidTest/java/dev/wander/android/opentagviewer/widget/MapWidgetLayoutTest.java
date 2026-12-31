@@ -178,6 +178,9 @@ public class MapWidgetLayoutTest {
                 assertFalse(what, button.getContentDescription().toString().isEmpty());
                 assertTrue(what + ": cannot be tapped", button.hasOnClickListeners());
             }
+            assertEquals(what + ": the buttons cover more of the map than Framing keeps free",
+                    2 * Framing.BUTTONS_DP * density,
+                    widget.findViewById(R.id.map_widget_buttons).getWidth(), 2);
             assertTrue(widget.findViewById(R.id.map_widget_map).hasOnClickListeners());
         });
     }

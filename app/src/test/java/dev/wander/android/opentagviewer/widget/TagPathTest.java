@@ -69,8 +69,9 @@ public class TagPathTest {
 
     @Test
     public void aTagThatDidNotMoveHasNoDots() {
-        assertTrue(this.dots(9f).isEmpty());
-        assertTrue(this.at(1, 48.80, 2.30).at(2, 48.80, 2.30).dots(9f).isEmpty());
+        assertTrue(TagPath.dots(List.of(), this.at(1, 48.80, 2.30).viewport(), START, END, 9f)
+                .isEmpty());
+        assertTrue(this.at(2, 48.80, 2.30).dots(9f).isEmpty());
     }
 
     @Test

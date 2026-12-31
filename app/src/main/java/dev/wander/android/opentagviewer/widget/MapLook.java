@@ -71,6 +71,7 @@ enum MapLook {
     /**
      * The pictures a style needs: one, or a light and a dark one for a style that follows the
      * system. The home screen picks between those itself, because a theme change does not wake us.
+     * By day that is the muted map: a widget is looked at for its tags, and the paths stand out on it.
      */
     static List<MapLook> of(final MapStyle style) {
         switch (style) {
@@ -86,7 +87,7 @@ enum MapLook {
                 return List.of(PLAIN_LIGHT, PLAIN_DARK);
             case SYSTEM:
             default:
-                return List.of(LIGHT, DARK);
+                return List.of(MUTED, DARK);
         }
     }
 

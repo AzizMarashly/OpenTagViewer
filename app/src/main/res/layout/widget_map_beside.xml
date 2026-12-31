@@ -76,7 +76,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
             android:background="@drawable/map_widget_button"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:padding="0dp">
 
             <ImageButton
                 android:id="@+id/map_widget_refresh"

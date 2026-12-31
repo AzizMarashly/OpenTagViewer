@@ -109,6 +109,8 @@ final class MapWidgetViews {
         views.setTextColor(R.id.map_widget_status, faintColour(this.context, dark));
         views.setInt(R.id.map_widget_buttons, "setBackgroundResource", dark
                 ? R.drawable.map_widget_button_dark : R.drawable.map_widget_button_light);
+        // A background brings its inset along as padding, and the buttons would push it wider.
+        views.setViewPadding(R.id.map_widget_buttons, 0, 0, 0, 0);
         for (final int button : new int[]{R.id.map_widget_refresh, R.id.map_widget_settings}) {
             views.setInt(button, "setColorFilter", this.context.getColor(dark
                     ? R.color.map_widget_accent_dark : R.color.map_widget_accent_light));
