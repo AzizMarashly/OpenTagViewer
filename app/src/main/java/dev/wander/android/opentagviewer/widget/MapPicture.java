@@ -41,6 +41,8 @@ final class MapPicture {
     /** A tag that has the map to itself. */
     private static final float ALONE = 1.4f;
     private static final float FADE_DP = 36;
+    /** Beside a panel the map reaches the widget's rounded corner, which would cut the credit. */
+    private static final float CORNER_DP = 18;
     /** How many levels less detailed a stand-in may be before it is only a blur. */
     private static final int STAND_IN_LEVELS = 2;
 
@@ -95,7 +97,7 @@ final class MapPicture {
         picture.drawFade(panel, panelBeside);
         picture.drawPins(tags, settings.isNamesOnMap());
         if (look.isTiled()) {
-            picture.drawCredit();
+            picture.drawCredit(panelBeside ? CORNER_DP * dp : 0);
         }
         return new Drawn(bitmap, picture.incomplete);
     }
@@ -326,17 +328,17 @@ final class MapPicture {
     }
 
     /** In the picture and over everything, so that nothing can hide it. */
-    private void drawCredit() {
+    private void drawCredit(final float corner) {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTextSize(Framing.CREDIT_DP * this.dp);
         final float padding = 3 * this.dp;
-        final float room = this.canvas.getWidth() - 2 * padding;
+        final float room = this.canvas.getWidth() - 2 * padding - corner;
         final float wanted = paint.measureText(OpenStreetMap.CREDIT);
         if (wanted > room) {
             paint.setTextSize(paint.getTextSize() * room / wanted);
         }
         final float width = paint.measureText(OpenStreetMap.CREDIT);
-        final float right = this.canvas.getWidth();
+        final float right = this.canvas.getWidth() - corner;
         final float bottom = this.canvas.getHeight();
 
         paint.setColor((this.look.getPaper() & 0x00FFFFFF) | 0xD9000000);
