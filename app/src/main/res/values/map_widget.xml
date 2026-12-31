@@ -15,9 +15,21 @@
     <color name="map_widget_panel_dark">#161D1D</color>
     <color name="map_widget_text_light">#161D1D</color>
     <color name="map_widget_text_dark">#E6EDED</color>
+    <!-- Times and the status line. -->
+    <color name="map_widget_faint_light">#5B6366</color>
+    <color name="map_widget_faint_dark">#A9B1B3</color>
+    <!-- The two buttons. -->
+    <color name="map_widget_accent_light">#0A6CE6</color>
+    <color name="map_widget_accent_dark">#5AA9FF</color>
+    <!-- Between two tags in the list. -->
+    <color name="map_widget_line_light">#1F000000</color>
+    <color name="map_widget_line_dark">#24FFFFFF</color>
 
     <color name="map_widget_panel">@color/map_widget_panel_light</color>
     <color name="map_widget_text">@color/map_widget_text_light</color>
+    <color name="map_widget_faint">@color/map_widget_faint_light</color>
+    <color name="map_widget_accent">@color/map_widget_accent_light</color>
+    <color name="map_widget_line">@color/map_widget_line_light</color>
 
     <dimen name="map_widget_radius">16dp</dimen>
 

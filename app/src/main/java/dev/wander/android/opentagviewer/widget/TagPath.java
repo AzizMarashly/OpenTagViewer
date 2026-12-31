@@ -37,6 +37,15 @@ final class TagPath {
         boolean guess;
     }
 
+    /** One place the tag was reported from, in pixels. */
+    @Value
+    static class Dot {
+        float x;
+        float y;
+        /** As for a {@link Line}. */
+        float recency;
+    }
+
     /** Oldest first. */
     private final List<Line> lines;
 
@@ -72,6 +81,38 @@ final class TagPath {
         }
         add(lines, stretch, tolerance);
         return new TagPath(lines);
+    }
+
+    /**
+     * Where the tag was each time it had moved, oldest first and without the newest, which has a pin.
+     *
+     * @param apart how far from the last dot, in pixels, a place must be to get its own. Without it a
+     *              week of reports is a row of dots nobody can tell apart
+     */
+    static List<Dot> dots(@NonNull final List<Position> positions, @NonNull final Viewport viewport,
+                          final long start, final long end, final float apart) {
+        final List<Dot> dots = new ArrayList<>();
+        if (positions.isEmpty()) {
+            return dots;
+        }
+        for (final Position position : positions) {
+            final Dot dot = new Dot(viewport.x(position.getLongitude()),
+                    viewport.y(position.getLatitude()), recency(position.getTime(), start, end));
+            if (dots.isEmpty() || distance(dots.get(dots.size() - 1), dot) >= apart) {
+                dots.add(dot);
+            }
+        }
+        final Position newest = positions.get(positions.size() - 1);
+        final Dot pin = new Dot(viewport.x(newest.getLongitude()),
+                viewport.y(newest.getLatitude()), 1f);
+        while (!dots.isEmpty() && distance(dots.get(dots.size() - 1), pin) < apart) {
+            dots.remove(dots.size() - 1);
+        }
+        return dots;
+    }
+
+    private static double distance(final Dot one, final Dot other) {
+        return Math.hypot(one.x - other.x, one.y - other.y);
     }
 
     private static float recency(final long time, final long start, final long end) {

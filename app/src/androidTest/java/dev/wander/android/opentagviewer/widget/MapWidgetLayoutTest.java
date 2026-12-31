@@ -33,6 +33,7 @@ import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import dev.wander.android.opentagviewer.R;
 import dev.wander.android.opentagviewer.Shot;
@@ -49,6 +50,8 @@ import dev.wander.android.opentagviewer.widget.MapWidgetSettings.MapStyle;
 public class MapWidgetLayoutTest {
     private static final SizeF SMALL = new SizeF(110, 110);
     private static final SizeF LARGE = new SizeF(380, 300);
+    /** The tags stand beside the map. */
+    private static final SizeF WIDE = new SizeF(364, 170);
 
     private final Context context = getInstrumentation().getTargetContext();
     private final PaintedTiles tiles = new PaintedTiles();
@@ -114,7 +117,7 @@ public class MapWidgetLayoutTest {
 
     private void inEveryShape(final Check check) {
         for (final MapStyle style : MapStyle.values()) {
-            for (final SizeF size : new SizeF[]{SMALL, LARGE}) {
+            for (final SizeF size : new SizeF[]{SMALL, LARGE, WIDE}) {
                 for (final boolean night : new boolean[]{false, true}) {
                     check.of(this.show(style, size, night),
                             style + " " + size + (night ? " by night" : " by day"), night);
@@ -218,6 +221,26 @@ public class MapWidgetLayoutTest {
         AWidgetOnTheHomeScreen.collect(widget, R.id.map_widget_entry, entries);
         for (final View entry : entries) {
             assertTrue("a tag that cannot be tapped", entry.hasOnClickListeners());
+        }
+    }
+
+    @Test
+    public void theOnlyTagHasItsNameWrittenLarge() {
+        for (final MapStyle style : new MapStyle[]{MapStyle.SYSTEM, MapStyle.DARK}) {
+            for (final SizeF size : new SizeF[]{new SizeF(170, 170), WIDE, LARGE}) {
+                final View widget = this.show(MapWidgetSettings.builder().mapStyle(style)
+                        .onlyTags(Set.of(this.tags.ids().get(0))).build(), size, false);
+                final List<View> names = new ArrayList<>();
+                AWidgetOnTheHomeScreen.collect(widget, R.id.map_widget_entry_name, names);
+
+                assertEquals(style + " " + size, 1, names.size());
+                final TextView name = (TextView) names.get(0);
+                assertEquals("Keys", name.getText().toString());
+                assertTrue(style + " " + size, name.getTextSize() > ((TextView) widget.findViewById(
+                        R.id.map_widget_status)).getTextSize());
+                assertTrue("cut off", name.getLayout().getHeight() <= name.getHeight());
+                Shot.ofTheWindowOf(widget, "map_widget_one_tag-" + style + size);
+            }
         }
     }
 

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The map widget when it is wide and low: the tags beside the map. The same views as
+    widget_map_content, under the same names.
+
+    Inflated by the home screen, which allows only a handful of view types and has
+    none of this app's theme: see values/map_widget.xml.
+
+    The width of the panel, its padding and the height of a row are repeated in WidgetPlan, which has to
+    know them before anything is laid out.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/map_widget_panel"
+        android:layout_width="166dp"
+        android:layout_height="match_parent"
+        android:background="@color/map_widget_panel"
+        android:gravity="bottom"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:id="@+id/map_widget_status"
+            android:layout_width="match_parent"
+            android:layout_height="26dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/map_widget_faint"
+            tools:text="Updated 14:32" />
+
+        <LinearLayout
+            android:id="@+id/map_widget_legend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="4dp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/map_widget_map"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <!-- fitXY: the picture is drawn at this size, and cropping it could cut off the credit. -->
+        <ImageView
+            android:id="@+id/map_widget_picture_day"
+            style="@style/MapWidgetByDay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
+
+        <ImageView
+            android:id="@+id/map_widget_picture_night"
+            style="@style/MapWidgetByNight"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
+
+        <LinearLayout
+            android:id="@+id/map_widget_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:background="@drawable/map_widget_button"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/map_widget_refresh"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/refresh"
+                android:scaleType="center"
+                android:src="@drawable/map_widget_refresh"
+                android:tint="@color/map_widget_accent"
+                tools:ignore="UseAppTint" />
+
+            <ImageButton
+                android:id="@+id/map_widget_settings"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/map_widget_settings_title"
+                android:scaleType="center"
+                android:src="@drawable/map_widget_settings"
+                android:tint="@color/map_widget_accent"
+                tools:ignore="UseAppTint" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

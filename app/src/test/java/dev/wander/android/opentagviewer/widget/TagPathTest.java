@@ -52,6 +52,39 @@ public class TagPathTest {
         assertEquals(3 / 24f, lines.get(1).getRecency(), 0.001);
     }
 
+    private List<TagPath.Dot> dots(final float apart) {
+        return TagPath.dots(this.positions, this.viewport(), START, END, apart);
+    }
+
+    @Test
+    public void everyPlaceItMovedToHasADotAndTheNewestHasThePin() {
+        this.at(1, 48.80, 2.30).at(2, 48.85, 2.30).at(3, 48.85, 2.30).at(4, 48.85, 2.40);
+
+        final List<TagPath.Dot> dots = this.dots(9f);
+        assertEquals(2, dots.size());
+        assertEquals(this.viewport().y(48.80), dots.get(0).getY(), 0);
+        assertEquals(this.viewport().y(48.85), dots.get(1).getY(), 0);
+        assertTrue(dots.get(0).getRecency() < dots.get(1).getRecency());
+    }
+
+    @Test
+    public void aTagThatDidNotMoveHasNoDots() {
+        assertTrue(this.dots(9f).isEmpty());
+        assertTrue(this.at(1, 48.80, 2.30).at(2, 48.80, 2.30).dots(9f).isEmpty());
+    }
+
+    @Test
+    public void placesTooCloseToTellApartShareADot() {
+        for (int i = 0; i <= 1000; i++) {
+            this.at(i / 50.0, 48.80, 2.30 + i * 0.0001);
+        }
+        final List<TagPath.Dot> dots = this.dots(40f);
+        assertTrue("" + dots.size(), dots.size() > 5 && dots.size() <= 20);
+        for (int i = 1; i < dots.size(); i++) {
+            assertTrue(dots.get(i).getX() - dots.get(i - 1).getX() >= 40f);
+        }
+    }
+
     @Test
     public void aGapOfMoreThanSixHoursIsAGuess() {
         final List<Line> lines = this.at(1, 48.80, 2.30).at(2, 48.85, 2.30)

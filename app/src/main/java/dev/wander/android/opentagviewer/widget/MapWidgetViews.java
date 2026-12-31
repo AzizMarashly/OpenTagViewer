@@ -28,6 +28,13 @@ final class MapWidgetViews {
     private static final float STATUS_TEXT_DP = 12.5f;
     private static final float NAME_TEXT_DP = 13f;
     private static final float TIME_TEXT_DP = 11.5f;
+    private static final float WIDE_NAME_TEXT_DP = 15f;
+    private static final float WIDE_TIME_TEXT_DP = 13f;
+    private static final float SINGLE_NAME_TEXT_DP = 17f;
+    private static final float SINGLE_TIME_TEXT_DP = 13f;
+    private static final float SINGLE_LARGE_NAME_TEXT_DP = 24f;
+    private static final float SINGLE_LARGE_TIME_TEXT_DP = 16f;
+    private static final int ICON_DP = 26;
     /** The rows have fixed heights, so larger system text is followed only this far. */
     private static final float LARGEST_TEXT = 1.25f;
 
@@ -64,8 +71,14 @@ final class MapWidgetViews {
     }
 
     private RemoteViews empty() {
-        return new RemoteViews(this.context.getPackageName(), this.followsSystem()
-                ? R.layout.widget_map_system : R.layout.widget_map_fixed);
+        final int layout;
+        if (this.plan.isBeside()) {
+            layout = this.followsSystem()
+                    ? R.layout.widget_map_beside_system : R.layout.widget_map_beside_fixed;
+        } else {
+            layout = this.followsSystem() ? R.layout.widget_map_system : R.layout.widget_map_fixed;
+        }
+        return new RemoteViews(this.context.getPackageName(), layout);
     }
 
     private void addPictures(final RemoteViews views) {
@@ -93,16 +106,22 @@ final class MapWidgetViews {
         views.setViewVisibility(R.id.map_widget_picture_night, View.GONE);
         views.setInt(R.id.map_widget_panel, "setBackgroundColor", this.context.getColor(dark
                 ? R.color.map_widget_panel_dark : R.color.map_widget_panel_light));
-        views.setTextColor(R.id.map_widget_status, textColour(this.context, dark));
+        views.setTextColor(R.id.map_widget_status, faintColour(this.context, dark));
+        views.setInt(R.id.map_widget_buttons, "setBackgroundResource", dark
+                ? R.drawable.map_widget_button_dark : R.drawable.map_widget_button_light);
         for (final int button : new int[]{R.id.map_widget_refresh, R.id.map_widget_settings}) {
-            views.setInt(button, "setBackgroundResource", dark
-                    ? R.drawable.map_widget_button_dark : R.drawable.map_widget_button_light);
-            views.setInt(button, "setColorFilter", textColour(this.context, dark));
+            views.setInt(button, "setColorFilter", this.context.getColor(dark
+                    ? R.color.map_widget_accent_dark : R.color.map_widget_accent_light));
         }
     }
 
     private static int textColour(final Context context, final boolean dark) {
         return context.getColor(dark ? R.color.map_widget_text_dark : R.color.map_widget_text_light);
+    }
+
+    private static int faintColour(final Context context, final boolean dark) {
+        return context.getColor(dark
+                ? R.color.map_widget_faint_dark : R.color.map_widget_faint_light);
     }
 
     private void addStatus(final RemoteViews views, final String text) {
@@ -125,7 +144,7 @@ final class MapWidgetViews {
                 this.plan.getRows() == 0 ? View.GONE : View.VISIBLE);
         for (int row = 0; row < this.plan.getRows(); row++) {
             final RemoteViews line = new RemoteViews(
-                    this.context.getPackageName(), R.layout.widget_map_legend_row);
+                    this.context.getPackageName(), this.rowLayout());
             for (int column = 0; column < this.plan.getColumns(); column++) {
                 line.addView(R.id.map_widget_legend_row,
                         this.entry(row * this.plan.getColumns() + column));
@@ -134,18 +153,39 @@ final class MapWidgetViews {
         }
     }
 
+    /** Each is as high as {@link WidgetPlan} says. */
+    private int rowLayout() {
+        if (this.plan.isSingle()) {
+            return this.isLarge()
+                    ? R.layout.widget_map_row_single_large : R.layout.widget_map_row_single;
+        }
+        return this.plan.isBeside()
+                ? R.layout.widget_map_row_beside : R.layout.widget_map_legend_row;
+    }
+
+    private int entryLayout() {
+        if (this.plan.isSingle()) {
+            return R.layout.widget_map_entry_single;
+        }
+        return this.plan.isWide()
+                ? R.layout.widget_map_entry_wide : R.layout.widget_map_legend_entry;
+    }
+
+    private boolean isLarge() {
+        return this.plan.getEntryDp() == WidgetPlan.SINGLE_LARGE_DP;
+    }
+
     private RemoteViews entry(final int place) {
         final RemoteViews entry = new RemoteViews(
-                this.context.getPackageName(), R.layout.widget_map_legend_entry);
+                this.context.getPackageName(), this.entryLayout());
         if (!this.followsSystem()) {
-            final int colour = textColour(this.context, this.looks.get(0).isDark());
-            entry.setTextColor(R.id.map_widget_entry_name, colour);
-            entry.setTextColor(R.id.map_widget_entry_time, colour);
-            entry.setViewVisibility(R.id.map_widget_entry_dot_day, View.VISIBLE);
-            entry.setViewVisibility(R.id.map_widget_entry_dot_night, View.GONE);
+            this.useFixedColoursInEntry(entry);
         }
-        this.setTextSize(entry, R.id.map_widget_entry_name, NAME_TEXT_DP);
-        this.setTextSize(entry, R.id.map_widget_entry_time, TIME_TEXT_DP);
+        if (this.plan.isWide()) {
+            entry.setViewVisibility(R.id.map_widget_entry_line,
+                    place == 0 ? View.INVISIBLE : View.VISIBLE);
+        }
+        this.setEntryTextSizes(entry);
 
         if (place < this.plan.getNamed()) {
             this.describe(entry, this.tags.get(place));
@@ -161,18 +201,55 @@ final class MapWidgetViews {
         return entry;
     }
 
+    private void useFixedColoursInEntry(final RemoteViews entry) {
+        final boolean dark = this.looks.get(0).isDark();
+        entry.setTextColor(R.id.map_widget_entry_name, textColour(this.context, dark));
+        entry.setTextColor(R.id.map_widget_entry_time, this.plan.isSingle()
+                ? textColour(this.context, dark) : faintColour(this.context, dark));
+        if (!this.plan.isSingle()) {
+            entry.setViewVisibility(R.id.map_widget_entry_dot_day, View.VISIBLE);
+            entry.setViewVisibility(R.id.map_widget_entry_dot_night, View.GONE);
+        }
+        if (this.plan.isWide()) {
+            entry.setInt(R.id.map_widget_entry_line, "setBackgroundColor", this.context.getColor(
+                    dark ? R.color.map_widget_line_dark : R.color.map_widget_line_light));
+        }
+    }
+
+    private void setEntryTextSizes(final RemoteViews entry) {
+        final float name;
+        final float time;
+        if (this.plan.isSingle()) {
+            name = this.isLarge() ? SINGLE_LARGE_NAME_TEXT_DP : SINGLE_NAME_TEXT_DP;
+            time = this.isLarge() ? SINGLE_LARGE_TIME_TEXT_DP : SINGLE_TIME_TEXT_DP;
+        } else if (this.plan.isWide() && !this.plan.isBeside()) {
+            name = WIDE_NAME_TEXT_DP;
+            time = WIDE_TIME_TEXT_DP;
+        } else {
+            name = NAME_TEXT_DP;
+            time = TIME_TEXT_DP;
+        }
+        this.setTextSize(entry, R.id.map_widget_entry_name, name);
+        this.setTextSize(entry, R.id.map_widget_entry_time, time);
+    }
+
     private void describe(final RemoteViews entry, final TagOnMap tag) {
         entry.setTextViewText(R.id.map_widget_entry_name, tag.getName());
         entry.setTextViewText(R.id.map_widget_entry_time, tag.getNewest() == null
                 ? this.texts.of(R.string.map_widget_no_positions)
                 : this.texts.time(tag.getNewest().getTime(), this.now));
-        entry.setInt(R.id.map_widget_entry_dot_day, "setColorFilter",
-                this.looks.get(0).tagColour(tag.getColour()));
-        if (this.followsSystem()) {
-            entry.setInt(R.id.map_widget_entry_dot_night, "setColorFilter",
-                    this.looks.get(1).tagColour(tag.getColour()));
+        if (!this.plan.isSingle()) {
+            entry.setImageViewBitmap(R.id.map_widget_entry_dot_day, this.icon(tag, 0));
+            if (this.followsSystem()) {
+                entry.setImageViewBitmap(R.id.map_widget_entry_dot_night, this.icon(tag, 1));
+            }
         }
         entry.setOnClickPendingIntent(R.id.map_widget_entry, this.openMap(tag.getBeaconId()));
+    }
+
+    private Bitmap icon(final TagOnMap tag, final int look) {
+        return MapPicture.badge(tag, this.looks.get(look), Math.round(ICON_DP
+                * this.context.getResources().getDisplayMetrics().density));
     }
 
     private void addButtons(final RemoteViews views) {

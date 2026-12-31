@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 40dp round, inside a button that is touched at 44. -->
+<!-- One 34dp high capsule behind both buttons, which are touched at 44. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:inset="4dp">
-    <shape android:shape="oval">
+    android:insetLeft="5dp"
+    android:insetTop="5dp"
+    android:insetRight="5dp"
+    android:insetBottom="5dp">
+    <shape>
         <solid android:color="@color/map_widget_panel_dark" />
+        <corners android:radius="17dp" />
     </shape>
 </inset>

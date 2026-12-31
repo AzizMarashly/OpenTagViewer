@@ -22,10 +22,44 @@ public class WidgetPlanTest {
     public void aLargerOneNamesTheTagsItHasRoomFor() {
         final WidgetPlan plan = WidgetPlan.of(380, 340, 3);
 
-        assertEquals(3, plan.getColumns());
-        assertEquals("three tags need one row", 1, plan.getRows());
+        assertEquals("a line for each", 1, plan.getColumns());
+        assertTrue(plan.isWide());
+        assertEquals(3, plan.getRows());
         assertEquals(3, plan.getNamed());
         assertEquals(0, plan.getMore());
+    }
+
+    @Test
+    public void tagsThatDoNotAllHaveALineStandSideBySide() {
+        final WidgetPlan plan = WidgetPlan.of(380, 340, 6);
+
+        assertEquals(3, plan.getColumns());
+        assertFalse(plan.isWide());
+        assertEquals(6, plan.getNamed());
+    }
+
+    @Test
+    public void aWideAndLowWidgetHasThemBesideTheMap() {
+        final WidgetPlan plan = WidgetPlan.of(364, 170, 4);
+
+        assertTrue(plan.isBeside());
+        assertEquals(4, plan.getNamed());
+        assertEquals(170, plan.mapHeightDp());
+        assertEquals(364 - WidgetPlan.BESIDE_DP, plan.mapWidthDp());
+        assertFalse("without a list there is nothing to put there",
+                WidgetPlan.of(364, 170, 0).isBeside());
+    }
+
+    @Test
+    public void theOnlyTagIsWrittenLargeWhereThereIsRoom() {
+        for (final int[] size : new int[][]{{170, 170}, {364, 170}, {364, 382}}) {
+            final WidgetPlan plan = WidgetPlan.of(size[0], size[1], 1);
+            assertTrue(plan.isSingle());
+            assertEquals(1, plan.getNamed());
+            assertEquals(size[0] > 200 ? WidgetPlan.SINGLE_LARGE_DP : WidgetPlan.SINGLE_DP,
+                    plan.getEntryDp());
+        }
+        assertEquals("no room", 0, WidgetPlan.of(110, 110, 1).getRows());
     }
 
     @Test
@@ -54,7 +88,9 @@ public class WidgetPlanTest {
             for (int height = 110; height < 900; height += 37) {
                 for (int tags = 0; tags < 30; tags++) {
                     final WidgetPlan plan = WidgetPlan.of(width, height, tags);
-                    assertTrue(width + "x" + height, plan.mapHeightDp() * 2 >= height - 1);
+                    assertTrue(width + "x" + height, plan.isBeside()
+                            ? plan.mapHeightDp() == height && plan.mapWidthDp() * 5 >= width * 2
+                            : plan.mapHeightDp() * 2 >= height - 1);
                     if (plan.getRows() > 0) {
                         assertTrue("only a number: " + width + "x" + height + ", " + tags + " tags",
                                 plan.getNamed() > 0);

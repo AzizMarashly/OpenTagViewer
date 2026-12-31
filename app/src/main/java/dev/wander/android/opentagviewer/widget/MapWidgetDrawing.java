@@ -82,7 +82,7 @@ final class MapWidgetDrawing {
         for (final SizeF size : sizes) {
             final WidgetPlan plan = this.plan(size, tags.size());
             tiles.bringIn(MapPicture.tilesFor(this.budget(plan, this.bytes(sizes, looks, 1)),
-                    plan.getWidthDp(), this.settings, tags));
+                    plan.mapWidthDp(), this.settings, tags));
         }
     }
 
@@ -128,7 +128,9 @@ final class MapWidgetDrawing {
             final List<Bitmap> each = new ArrayList<>();
             for (final MapLook look : looks) {
                 final MapPicture.Drawn drawn = MapPicture.draw(this.budget(plan, bytes),
-                        plan.getWidthDp(), this.settings, look, tags, tiles, start, now);
+                        plan.mapWidthDp(), this.settings, look, tags, tiles, start, now,
+                        this.context.getColor(look.isDark() ? R.color.map_widget_panel_dark
+                                : R.color.map_widget_panel_light), plan.isBeside());
                 each.add(drawn.getPicture());
                 incomplete |= drawn.isIncomplete();
             }
@@ -167,7 +169,7 @@ final class MapWidgetDrawing {
 
     private PictureBudget budget(final WidgetPlan plan, final long bytes) {
         final float density = this.context.getResources().getDisplayMetrics().density;
-        return PictureBudget.of(Math.round(plan.getWidthDp() * density),
+        return PictureBudget.of(Math.round(plan.mapWidthDp() * density),
                 Math.round(plan.mapHeightDp() * density), bytes);
     }
 
