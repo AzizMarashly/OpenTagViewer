@@ -12,8 +12,10 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.util.SizeF;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -25,6 +27,7 @@ import android.widget.TextView;
 import androidx.core.graphics.ColorUtils;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.MediumTest;
+import androidx.test.filters.SdkSuppress;
 
 import org.junit.After;
 import org.junit.Before;
@@ -165,6 +168,24 @@ public class MapWidgetLayoutTest {
     /** Bottom left, which nothing is drawn over. */
     private static int corner(final Bitmap picture) {
         return picture.getPixel(2, picture.getHeight() - 3) | 0xFF000000;
+    }
+
+    /** The map and the panel are cut to it, whichever way they stand. */
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    public void theCornersAreAsRoundAsThePhoneMakesThem() {
+        final float wanted = this.context.getResources().getDimension(
+                android.R.dimen.system_app_widget_background_radius);
+        this.inEveryShape((widget, what, night) -> {
+            // A background has no size, and so no corners, until it is drawn for the first time.
+            getInstrumentation().runOnMainSync(() -> widget.draw(new Canvas(Bitmap.createBitmap(
+                    widget.getWidth(), widget.getHeight(), Bitmap.Config.ARGB_8888))));
+            final Outline outline = new Outline();
+            widget.getOutlineProvider().getOutline(widget, outline);
+            assertTrue(what + ": square", wanted > 0);
+            assertEquals(what, wanted, outline.getRadius(), 1);
+            assertTrue(what + ": not cut to its corners", widget.getClipToOutline());
+        });
     }
 
     @Test
