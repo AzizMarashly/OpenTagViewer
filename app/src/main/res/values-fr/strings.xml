@@ -537,4 +537,5 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="map_widget_session_ended">Déconnectez-vous puis reconnectez-vous dans l’application</string>
     <string name="map_widget_no_anisette">Serveur Anisette injoignable</string>
     <string name="map_widget_updated_load_the_map">Mis à jour : %1$s. Rafraîchir charge la carte</string>
+    <string name="map_widget_tag_list">Liste des balises sous la carte</string>
 </resources>

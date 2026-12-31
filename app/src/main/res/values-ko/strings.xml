@@ -537,4 +537,5 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="map_widget_session_ended">앱에서 로그아웃한 후 다시 로그인하세요</string>
     <string name="map_widget_no_anisette">Anisette 서버에 연결할 수 없음</string>
     <string name="map_widget_updated_load_the_map">업데이트: %1$s. 새로고침하면 지도를 불러옵니다</string>
+    <string name="map_widget_tag_list">지도 아래에 태그 목록 표시</string>
 </resources>

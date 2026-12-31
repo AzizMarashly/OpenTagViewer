@@ -537,4 +537,5 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="map_widget_session_ended">アプリで一度サインアウトし、再度サインインしてください</string>
     <string name="map_widget_no_anisette">Anisette サーバーに接続できません</string>
     <string name="map_widget_updated_load_the_map">更新：%1$s。更新ボタンで地図を読み込みます</string>
+    <string name="map_widget_tag_list">地図の下にタグ一覧を表示</string>
 </resources>

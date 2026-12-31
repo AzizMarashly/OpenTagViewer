@@ -120,6 +120,7 @@ public class MapWidgetSettingsScreenTest {
         this.choose(R.id.map_widget_settings_period, R.string.map_widget_period_week);
         this.choose(R.id.map_widget_settings_style, R.string.map_widget_style_dark);
         onView(withId(R.id.map_widget_settings_names)).perform(scrollTo(), click());
+        onView(withId(R.id.map_widget_settings_tag_list)).perform(scrollTo(), click());
         onView(withId(R.id.map_widget_settings_save)).perform(click());
 
         assertEquals(Activity.RESULT_OK, this.scenario.getResult().getResultCode());
@@ -129,6 +130,7 @@ public class MapWidgetSettingsScreenTest {
         assertEquals(Period.WEEK, saved.getPeriod());
         assertEquals(MapStyle.DARK, saved.getMapStyle());
         assertTrue(saved.isNamesOnMap());
+        assertFalse(saved.isTagList());
         assertNull("every tag, those added later included", saved.getOnlyTags());
         Eventually.check(() -> assertTrue("the widget was left empty",
                 this.widget.showsAPicture()));

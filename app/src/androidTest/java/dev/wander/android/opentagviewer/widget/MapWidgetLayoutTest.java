@@ -83,8 +83,11 @@ public class MapWidgetLayoutTest {
     }
 
     private View show(final MapStyle style, final SizeF size, final boolean night) {
-        final MapWidgetSettings settings =
-                MapWidgetSettings.builder().mapStyle(style).namesOnMap(true).build();
+        return this.show(MapWidgetSettings.builder().mapStyle(style).namesOnMap(true).build(),
+                size, night);
+    }
+
+    private View show(final MapWidgetSettings settings, final SizeF size, final boolean night) {
         final MapWidgetDrawing drawing = new MapWidgetDrawing(this.context, 1, settings);
         drawing.bringInTheMap(List.of(size), Tiles.Use.COMPLETE, () -> false);
         final MapWidgetDrawing.Drawn drawn = drawing.draw(List.of(size), 0L, 1);
@@ -215,6 +218,36 @@ public class MapWidgetLayoutTest {
         AWidgetOnTheHomeScreen.collect(widget, R.id.map_widget_entry, entries);
         for (final View entry : entries) {
             assertTrue("a tag that cannot be tapped", entry.hasOnClickListeners());
+        }
+    }
+
+    @Test
+    public void withoutTheListTheMapGetsItsRoomAndTheLastUpdateStays() {
+        for (final MapStyle style : new MapStyle[]{MapStyle.SYSTEM, MapStyle.DARK}) {
+            final View listed = this.show(style, LARGE, false);
+            final View widget = this.show(MapWidgetSettings.builder().mapStyle(style)
+                    .tagList(false).build(), LARGE, false);
+
+            final List<View> names = new ArrayList<>();
+            AWidgetOnTheHomeScreen.collect(widget, R.id.map_widget_entry_name, names);
+            assertEquals(style + ": tags are still listed", List.of(), names);
+
+            final TextView status = widget.findViewById(R.id.map_widget_status);
+            assertTrue(style + ": no status line",
+                    status.getVisibility() == View.VISIBLE && status.getHeight() > 0);
+            assertEquals(((TextView) listed.findViewById(R.id.map_widget_status))
+                    .getText().toString(), status.getText().toString());
+
+            final ImageView picture = shownPicture(widget);
+            assertTrue(style + ": the map got nothing",
+                    picture.getHeight() > shownPicture(listed).getHeight());
+            assertEquals(style + ": there is a gap", widget.getHeight(),
+                    picture.getHeight() + widget.findViewById(R.id.map_widget_panel).getHeight());
+            final float shown = (float) picture.getWidth() / picture.getHeight();
+            assertEquals(style + ": the picture is stretched", shown,
+                    (float) bitmapOf(picture).getWidth() / bitmapOf(picture).getHeight(),
+                    shown * 0.04);
+            Shot.ofTheWindowOf(widget, "map_widget_" + style + "-without-list");
         }
     }
 

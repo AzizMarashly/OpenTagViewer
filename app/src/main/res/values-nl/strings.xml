@@ -537,4 +537,5 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="map_widget_session_ended">Log uit en weer in via de app</string>
     <string name="map_widget_no_anisette">Anisette-server niet bereikbaar</string>
     <string name="map_widget_updated_load_the_map">Bijgewerkt: %1$s. Vernieuwen laadt de kaart</string>
+    <string name="map_widget_tag_list">Taglijst onder de kaart</string>
 </resources>

@@ -26,7 +26,7 @@ public class MapWidgetSettingsTest {
         final MapWidgetSettings settings = MapWidgetSettings.builder()
                 .onlyTags(Set.of("one", "two")).period(Period.WEEK).mapStyle(MapStyle.MUTED)
                 .view(View.NEWEST_POSITION).thickness(Thickness.THICK).namesOnMap(true)
-                .refreshHours(6).build();
+                .tagList(false).refreshHours(6).build();
 
         assertEquals(settings, MapWidgetSettings.fromJson(settings.toJson()));
         assertEquals(MapWidgetSettings.defaults(),
@@ -42,6 +42,14 @@ public class MapWidgetSettingsTest {
         assertEquals(Period.TODAY, defaults.getPeriod());
         assertEquals(MapStyle.SYSTEM, defaults.getMapStyle());
         assertFalse(defaults.refreshesItself());
+    }
+
+    /** A widget placed before the choice existed keeps its list. */
+    @Test
+    public void theTagsAreListedUnlessThatWasTurnedOff() {
+        assertTrue(MapWidgetSettings.defaults().isTagList());
+        assertTrue(MapWidgetSettings.fromJson("{\"period\":\"WEEK\"}").isTagList());
+        assertFalse(MapWidgetSettings.fromJson("{\"tagList\":false}").isTagList());
     }
 
     @Test

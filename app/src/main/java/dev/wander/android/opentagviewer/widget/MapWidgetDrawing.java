@@ -80,7 +80,7 @@ final class MapWidgetDrawing {
         final Tiles tiles = new Tiles(AppDependencies.mapTiles(this.context), use,
                 SystemClock::elapsedRealtime, isOver);
         for (final SizeF size : sizes) {
-            final WidgetPlan plan = plan(size, tags.size());
+            final WidgetPlan plan = this.plan(size, tags.size());
             tiles.bringIn(MapPicture.tilesFor(this.budget(plan, this.bytes(sizes, looks, 1)),
                     plan.getWidthDp(), this.settings, tags));
         }
@@ -124,7 +124,7 @@ final class MapWidgetDrawing {
         final Map<SizeF, List<Bitmap>> pictures = new LinkedHashMap<>();
         boolean incomplete = false;
         for (final SizeF size : sizes) {
-            final WidgetPlan plan = plan(size, tags.size());
+            final WidgetPlan plan = this.plan(size, tags.size());
             final List<Bitmap> each = new ArrayList<>();
             for (final MapLook look : looks) {
                 final MapPicture.Drawn drawn = MapPicture.draw(this.budget(plan, bytes),
@@ -155,12 +155,14 @@ final class MapWidgetDrawing {
                               final List<MapLook> looks, final List<Bitmap> pictures,
                               final String status, final long now) {
         return MapWidgetViews.builder().context(this.context).widgetId(this.widgetId)
-                .texts(this.texts).plan(plan(size, tags.size())).looks(looks).pictures(pictures)
-                .tags(tags).status(status).now(now).build().build();
+                .texts(this.texts).plan(this.plan(size, tags.size())).looks(looks)
+                .pictures(pictures).tags(tags).status(status).now(now).build().build();
     }
 
-    private static WidgetPlan plan(final SizeF size, final int tags) {
-        return WidgetPlan.of(Math.round(size.getWidth()), Math.round(size.getHeight()), tags);
+    /** Without the list, the map gets its height. */
+    private WidgetPlan plan(final SizeF size, final int tags) {
+        return WidgetPlan.of(Math.round(size.getWidth()), Math.round(size.getHeight()),
+                this.settings.isTagList() ? tags : 0);
     }
 
     private PictureBudget budget(final WidgetPlan plan, final long bytes) {

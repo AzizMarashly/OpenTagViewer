@@ -573,4 +573,5 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="map_widget_session_ended">Sign out and in again in the app</string>
     <string name="map_widget_no_anisette">Anisette server not reachable</string>
     <string name="map_widget_updated_load_the_map">Updated %1$s. Refresh loads the map</string>
+    <string name="map_widget_tag_list">Tag list below the map</string>
 </resources>

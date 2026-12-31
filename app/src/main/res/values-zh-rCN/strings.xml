@@ -537,4 +537,5 @@
     <string name="map_widget_session_ended">请在应用中退出并重新登录</string>
     <string name="map_widget_no_anisette">无法连接 Anisette 服务器</string>
     <string name="map_widget_updated_load_the_map">更新于 %1$s，刷新可加载地图</string>
+    <string name="map_widget_tag_list">在地图下方显示标签列表</string>
 </resources>

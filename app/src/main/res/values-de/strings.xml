@@ -537,4 +537,5 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="map_widget_session_ended">In der App ab- und wieder anmelden</string>
     <string name="map_widget_no_anisette">Anisette-Server nicht erreichbar</string>
     <string name="map_widget_updated_load_the_map">Aktualisiert: %1$s. Auffrischen lädt die Karte</string>
+    <string name="map_widget_tag_list">Tag-Liste unter der Karte</string>
 </resources>

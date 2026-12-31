@@ -98,6 +98,9 @@ public class MapWidgetSettings {
     @Builder.Default
     Thickness thickness = Thickness.NORMAL;
     boolean namesOnMap;
+    /** Whether the tags are listed under the status line, where the size has room for them. */
+    @Builder.Default
+    boolean tagList = true;
     int refreshHours;
 
     public static MapWidgetSettings defaults() {
@@ -121,6 +124,7 @@ public class MapWidgetSettings {
                     .put("view", this.view.name())
                     .put("thickness", this.thickness.name())
                     .put("namesOnMap", this.namesOnMap)
+                    .put("tagList", this.tagList)
                     .put("refreshHours", this.refreshHours)
                     .toString();
         } catch (final JSONException impossible) {
@@ -144,6 +148,7 @@ public class MapWidgetSettings {
                     .view(named(View.values(), json, "view", defaults.view))
                     .thickness(named(Thickness.values(), json, "thickness", defaults.thickness))
                     .namesOnMap(json.optBoolean("namesOnMap", false))
+                    .tagList(json.optBoolean("tagList", defaults.tagList))
                     .refreshHours(REFRESH_HOURS.contains(hours) ? hours : 0)
                     .build();
         } catch (final JSONException e) {

@@ -168,6 +168,9 @@ public class MapWidgetSettingsActivity extends AppCompatActivity {
         this.binding.mapWidgetSettingsNames.setChecked(this.settings.isNamesOnMap());
         this.binding.mapWidgetSettingsNames.setOnCheckedChangeListener((button, on) ->
                 this.change(this.settings.toBuilder().namesOnMap(on)));
+        this.binding.mapWidgetSettingsTagList.setChecked(this.settings.isTagList());
+        this.binding.mapWidgetSettingsTagList.setOnCheckedChangeListener((button, on) ->
+                this.change(this.settings.toBuilder().tagList(on)));
         this.binding.mapWidgetSettingsAllTags.setChecked(this.settings.getOnlyTags() == null);
         this.binding.mapWidgetSettingsAllTags.setOnCheckedChangeListener((button, all) ->
                 this.chooseAll(all));
