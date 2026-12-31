@@ -4,12 +4,15 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
@@ -32,6 +35,14 @@ final class MapPicture {
     private static final float OUTLINE_DP = 1.5f;
     private static final float NAME_DP = 11.5f;
     private static final float SIMPLIFY_DP = 0.75f;
+    /** Shares of the chosen thickness: a line with a dot on it wherever the tag had moved to. */
+    private static final float LINE = 0.6f;
+    private static final float DOT_RADIUS = 0.9f;
+    /** A tag that has the map to itself. */
+    private static final float ALONE = 1.4f;
+    private static final float FADE_DP = 36;
+    /** Beside a panel the map reaches the widget's rounded corner, which would cut the credit. */
+    private static final float CORNER_DP = 18;
     /** How many levels less detailed a stand-in may be before it is only a blur. */
     private static final int STAND_IN_LEVELS = 2;
 
@@ -54,11 +65,14 @@ final class MapPicture {
     /**
      * @param widthDp how wide the picture will be on the home screen
      * @param start   where the paths' period starts, for how old a piece of path is
+     * @param panel   the colour of the panel next to the picture, into which the map runs
+     * @param panelBeside whether that is to the left of it and not below
      */
     static Drawn draw(@NonNull final PictureBudget size, final int widthDp,
                       @NonNull final MapWidgetSettings settings, @NonNull final MapLook look,
                       @NonNull final List<TagOnMap> tags, @NonNull final StoredTiles tiles,
-                      final long start, final long now) {
+                      final long start, final long now, @ColorInt final int panel,
+                      final boolean panelBeside) {
         final Bitmap bitmap = Bitmap.createBitmap(size.getWidth(), size.getHeight(),
                 size.isFullColour() ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565);
         final Canvas canvas = new Canvas(bitmap);
@@ -77,11 +91,13 @@ final class MapPicture {
             picture.drawTiles(tiles);
         }
         for (final TagOnMap tag : tags) {
-            picture.drawPath(tag, settings.getThickness().getDp() * dp, start, now);
+            picture.drawPath(tag, settings.getThickness().getDp() * dp
+                    * (tags.size() == 1 ? ALONE : 1f), start, now);
         }
+        picture.drawFade(panel, panelBeside);
         picture.drawPins(tags, settings.isNamesOnMap());
         if (look.isTiled()) {
-            picture.drawCredit();
+            picture.drawCredit(panelBeside ? CORNER_DP * dp : 0);
         }
         return new Drawn(bitmap, picture.incomplete);
     }
@@ -133,7 +149,8 @@ final class MapPicture {
         }
     }
 
-    private void drawPath(final TagOnMap tag, final float thickness, final long start, final long now) {
+    private void drawPath(final TagOnMap tag, final float chosen, final long start, final long now) {
+        final float thickness = chosen * LINE;
         final List<TagPath.Line> lines = TagPath.of(tag.getPath(), this.viewport, start, now,
                 SIMPLIFY_DP * this.dp).getLines();
         final int colour = this.look.tagColour(tag.getColour());
@@ -156,6 +173,18 @@ final class MapPicture {
             paint.setColor(this.look.faded(colour, line.getRecency()));
             this.drawLine(line, paint);
         }
+        this.drawDots(TagPath.dots(tag.getPath(), this.viewport, start, now,
+                chosen * DOT_RADIUS * 3), colour, chosen * DOT_RADIUS);
+    }
+
+    private void drawDots(final List<TagPath.Dot> dots, final int colour, final float radius) {
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        for (final TagPath.Dot dot : dots) {
+            paint.setColor(this.look.outline());
+            this.canvas.drawCircle(dot.getX(), dot.getY(), radius + OUTLINE_DP * this.dp, paint);
+            paint.setColor(this.look.faded(colour, dot.getRecency()));
+            this.canvas.drawCircle(dot.getX(), dot.getY(), radius, paint);
+        }
     }
 
     private static Paint stroke(final float width) {
@@ -172,6 +201,24 @@ final class MapPicture {
         path.moveTo(line.getFromX(), line.getFromY());
         path.lineTo(line.getToX(), line.getToY());
         this.canvas.drawPath(path, paint);
+    }
+
+    /** Under the pins, which stay clear of it. */
+    private void drawFade(@ColorInt final int panel, final boolean panelBeside) {
+        final float width = this.canvas.getWidth();
+        final float height = this.canvas.getHeight();
+        final float length = FADE_DP * this.dp;
+        final int clear = panel & 0x00FFFFFF;
+        final Paint paint = new Paint(Paint.DITHER_FLAG);
+        if (panelBeside) {
+            paint.setShader(new LinearGradient(
+                    0, 0, length, 0, panel, clear, Shader.TileMode.CLAMP));
+            this.canvas.drawRect(0, 0, length, height, paint);
+        } else {
+            paint.setShader(new LinearGradient(
+                    0, height - length, 0, height, clear, panel, Shader.TileMode.CLAMP));
+            this.canvas.drawRect(0, height - length, width, height, paint);
+        }
     }
 
     private void drawPins(final List<TagOnMap> tags, final boolean withNames) {
@@ -265,18 +312,33 @@ final class MapPicture {
         this.canvas.drawText(text, left, baseline, paint);
     }
 
+    /** A tag as the list shows it: what is in its pin, in a ring of its colour. */
+    static Bitmap badge(@NonNull final TagOnMap tag, @NonNull final MapLook look, final int size) {
+        final Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        final Canvas canvas = new Canvas(bitmap);
+        final float middle = size / 2f;
+        final int colour = look.tagColour(tag.getColour());
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(colour);
+        canvas.drawCircle(middle, middle, middle, paint);
+        paint.setColor(look.outline());
+        canvas.drawCircle(middle, middle, middle * 0.84f, paint);
+        tag.getBadge().draw(canvas, look, colour, middle, middle, middle * 1.15f);
+        return bitmap;
+    }
+
     /** In the picture and over everything, so that nothing can hide it. */
-    private void drawCredit() {
+    private void drawCredit(final float corner) {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTextSize(Framing.CREDIT_DP * this.dp);
         final float padding = 3 * this.dp;
-        final float room = this.canvas.getWidth() - 2 * padding;
+        final float room = this.canvas.getWidth() - 2 * padding - corner;
         final float wanted = paint.measureText(OpenStreetMap.CREDIT);
         if (wanted > room) {
             paint.setTextSize(paint.getTextSize() * room / wanted);
         }
         final float width = paint.measureText(OpenStreetMap.CREDIT);
-        final float right = this.canvas.getWidth();
+        final float right = this.canvas.getWidth() - corner;
         final float bottom = this.canvas.getHeight();
 
         paint.setColor((this.look.getPaper() & 0x00FFFFFF) | 0xD9000000);

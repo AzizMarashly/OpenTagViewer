@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One tag: the colour of its path, its name, and when it was last seen. -->
+<!-- One tag: its emoji in the colour of its path, its name, and when it was last seen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/map_widget_entry"
@@ -11,8 +11,8 @@
 
     <FrameLayout
         android:id="@+id/map_widget_entry_dots"
-        android:layout_width="10dp"
-        android:layout_height="10dp">
+        android:layout_width="26dp"
+        android:layout_height="26dp">
 
         <!-- The colour a tag has on the light map, and the one it has on the dark map. -->
         <ImageView
@@ -20,16 +20,14 @@
             style="@style/MapWidgetByDay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/map_widget_dot" />
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/map_widget_entry_dot_night"
             style="@style/MapWidgetByNight"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/map_widget_dot" />
+            android:importantForAccessibility="no" />
     </FrameLayout>
 
     <LinearLayout
@@ -58,7 +56,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/map_widget_text"
+            android:textColor="@color/map_widget_faint"
             tools:text="14:32" />
     </LinearLayout>
 </LinearLayout>

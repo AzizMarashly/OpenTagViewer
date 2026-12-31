@@ -12,8 +12,10 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.util.SizeF;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -25,6 +27,7 @@ import android.widget.TextView;
 import androidx.core.graphics.ColorUtils;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.MediumTest;
+import androidx.test.filters.SdkSuppress;
 
 import org.junit.After;
 import org.junit.Before;
@@ -33,6 +36,7 @@ import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import dev.wander.android.opentagviewer.R;
 import dev.wander.android.opentagviewer.Shot;
@@ -49,6 +53,8 @@ import dev.wander.android.opentagviewer.widget.MapWidgetSettings.MapStyle;
 public class MapWidgetLayoutTest {
     private static final SizeF SMALL = new SizeF(110, 110);
     private static final SizeF LARGE = new SizeF(380, 300);
+    /** The tags stand beside the map. */
+    private static final SizeF WIDE = new SizeF(364, 170);
 
     private final Context context = getInstrumentation().getTargetContext();
     private final PaintedTiles tiles = new PaintedTiles();
@@ -114,7 +120,7 @@ public class MapWidgetLayoutTest {
 
     private void inEveryShape(final Check check) {
         for (final MapStyle style : MapStyle.values()) {
-            for (final SizeF size : new SizeF[]{SMALL, LARGE}) {
+            for (final SizeF size : new SizeF[]{SMALL, LARGE, WIDE}) {
                 for (final boolean night : new boolean[]{false, true}) {
                     check.of(this.show(style, size, night),
                             style + " " + size + (night ? " by night" : " by day"), night);
@@ -164,6 +170,24 @@ public class MapWidgetLayoutTest {
         return picture.getPixel(2, picture.getHeight() - 3) | 0xFF000000;
     }
 
+    /** The map and the panel are cut to it, whichever way they stand. */
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    public void theCornersAreAsRoundAsThePhoneMakesThem() {
+        final float wanted = this.context.getResources().getDimension(
+                android.R.dimen.system_app_widget_background_radius);
+        this.inEveryShape((widget, what, night) -> {
+            // A background has no size, and so no corners, until it is drawn for the first time.
+            getInstrumentation().runOnMainSync(() -> widget.draw(new Canvas(Bitmap.createBitmap(
+                    widget.getWidth(), widget.getHeight(), Bitmap.Config.ARGB_8888))));
+            final Outline outline = new Outline();
+            widget.getOutlineProvider().getOutline(widget, outline);
+            assertTrue(what + ": square", wanted > 0);
+            assertEquals(what, wanted, outline.getRadius(), 1);
+            assertTrue(what + ": not cut to its corners", widget.getClipToOutline());
+        });
+    }
+
     @Test
     public void theButtonsAreLargeEnoughToTapAndSayWhatTheyDo() {
         this.inEveryShape((widget, what, night) -> {
@@ -175,6 +199,9 @@ public class MapWidgetLayoutTest {
                 assertFalse(what, button.getContentDescription().toString().isEmpty());
                 assertTrue(what + ": cannot be tapped", button.hasOnClickListeners());
             }
+            assertEquals(what + ": the buttons cover more of the map than Framing keeps free",
+                    2 * Framing.BUTTONS_DP * density,
+                    widget.findViewById(R.id.map_widget_buttons).getWidth(), 2);
             assertTrue(widget.findViewById(R.id.map_widget_map).hasOnClickListeners());
         });
     }
@@ -218,6 +245,26 @@ public class MapWidgetLayoutTest {
         AWidgetOnTheHomeScreen.collect(widget, R.id.map_widget_entry, entries);
         for (final View entry : entries) {
             assertTrue("a tag that cannot be tapped", entry.hasOnClickListeners());
+        }
+    }
+
+    @Test
+    public void theOnlyTagHasItsNameWrittenLarge() {
+        for (final MapStyle style : new MapStyle[]{MapStyle.SYSTEM, MapStyle.DARK}) {
+            for (final SizeF size : new SizeF[]{new SizeF(170, 170), WIDE, LARGE}) {
+                final View widget = this.show(MapWidgetSettings.builder().mapStyle(style)
+                        .onlyTags(Set.of(this.tags.ids().get(0))).build(), size, false);
+                final List<View> names = new ArrayList<>();
+                AWidgetOnTheHomeScreen.collect(widget, R.id.map_widget_entry_name, names);
+
+                assertEquals(style + " " + size, 1, names.size());
+                final TextView name = (TextView) names.get(0);
+                assertEquals("Keys", name.getText().toString());
+                assertTrue(style + " " + size, name.getTextSize() > ((TextView) widget.findViewById(
+                        R.id.map_widget_status)).getTextSize());
+                assertTrue("cut off", name.getLayout().getHeight() <= name.getHeight());
+                Shot.ofTheWindowOf(widget, "map_widget_one_tag-" + style + size);
+            }
         }
     }
 
